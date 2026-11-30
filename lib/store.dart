@@ -8,6 +8,8 @@ import 'models.dart';
 
 enum ThemeChoice { dark, light, system }
 
+enum AppStyle { flat, neon }
+
 /// Все данные приложения: задачи, заметки, настройки. Хранит их в файле на устройстве.
 class Store extends ChangeNotifier {
   Store(this._file);
@@ -20,6 +22,7 @@ class Store extends ChangeNotifier {
   // Локальные настройки устройства
   String? code;
   ThemeChoice theme = ThemeChoice.dark;
+  AppStyle style = AppStyle.flat;
   String? cursor; // отметка последней синхронизации (время сервера)
   bool moved = false; // код сменили на другом устройстве
   String lastReminderDay = '';
@@ -56,6 +59,7 @@ class Store extends ChangeNotifier {
   void _read(Map<String, dynamic> j) {
     code = j['code'] as String?;
     theme = ThemeChoice.values.firstWhere((t) => t.name == j['theme'], orElse: () => ThemeChoice.dark);
+    style = AppStyle.values.firstWhere((t) => t.name == j['style'], orElse: () => AppStyle.flat);
     cursor = j['cursor'] as String?;
     moved = j['moved'] == true;
     lastReminderDay = (j['lastReminderDay'] ?? '') as String;
@@ -83,6 +87,7 @@ class Store extends ChangeNotifier {
   Map<String, dynamic> _dump() => {
         'code': code,
         'theme': theme.name,
+        'style': style.name,
         'cursor': cursor,
         'moved': moved,
         'lastReminderDay': lastReminderDay,
@@ -157,13 +162,14 @@ class Store extends ChangeNotifier {
     return same.map((t) => t.order).reduce((a, b) => a < b ? a : b) - 1;
   }
 
-  void addTask(String text) {
+  Task? addTask(String text) {
     final v = text.trim();
-    if (v.isEmpty) return;
+    if (v.isEmpty) return null;
     final now = nowMs();
     final t = Task(id: newId(), u: now, text: v, created: now, order: _topOrder(false), dirty: true);
     _tasks[t.id] = t;
     _changed();
+    return t;
   }
 
   void setTaskDone(String id, bool done) {
@@ -287,6 +293,11 @@ class Store extends ChangeNotifier {
 
   void setTheme(ThemeChoice t) {
     theme = t;
+    _changed(local: false);
+  }
+
+  void setStyle(AppStyle st) {
+    style = st;
     _changed(local: false);
   }
 

@@ -56,12 +56,17 @@ class Palette {
   static Palette of(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark ? night : day;
 
-  /// Неоновое свечение (в светлой теме — мягкая тень).
-  List<BoxShadow> glow(Color c, {double strength = 1}) => dark
+  /// Стиль «Флэт»: без свечения и теней. Выставляется из настроек.
+  static bool flat = true;
+
+  /// Неоновое свечение (в светлой теме — мягкая тень). В стиле «Флэт» его нет.
+  List<BoxShadow>? glow(Color c, {double strength = 1}) => flat
+      ? null
+      : dark
       ? [BoxShadow(color: c.withValues(alpha: 0.5 * strength), blurRadius: 18)]
       : [BoxShadow(color: c.withValues(alpha: 0.22 * strength), blurRadius: 14, offset: const Offset(0, 4))];
 
-  List<Shadow> textGlow(Color c) => dark ? [Shadow(color: c.withValues(alpha: 0.6), blurRadius: 14)] : const [];
+  List<Shadow> textGlow(Color c) => dark && !flat ? [Shadow(color: c.withValues(alpha: 0.6), blurRadius: 14)] : const [];
 
   ThemeData theme() {
     final scheme = ColorScheme.fromSeed(

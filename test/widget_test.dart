@@ -180,13 +180,18 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'Пирожки с капустой');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Пирожки с капустой'), findsOneWidget);
     expect(find.text('Задачи · 1'), findsOneWidget);
     await tester.tap(find.byTooltip('Отметить выполненной'));
-    await tester.pump();
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 150));
+    }
     expect(find.text('ГОТОВО · 1'), findsOneWidget);
+    expect(find.text('Всё сделано'), findsOneWidget);
     await tester.tap(find.text('Заметки · 0'));
-    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 600));
+    await tester.pump(const Duration(milliseconds: 600));
     expect(find.textContaining('Заметок пока нет'), findsOneWidget);
   });
 }

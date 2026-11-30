@@ -112,20 +112,21 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
   Widget _title(String t) => Text(t, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600));
   Widget _sub(Palette p, String t, {Color? color}) => Text(t, style: TextStyle(fontSize: 13, color: color ?? p.muted, height: 1.4));
 
-  Widget _segment(Palette p) {
-    Widget opt(ThemeChoice c, String label) {
-      final on = app.store.theme == c;
+  Widget _segment(Palette p, List<(String, bool, VoidCallback)> options) {
+    Widget opt((String, bool, VoidCallback) o) {
+      final on = o.$2;
       return Expanded(
-        child: Container(
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
           height: 44,
           decoration: BoxDecoration(color: on ? p.accent : Colors.transparent, borderRadius: BorderRadius.circular(11), boxShadow: on ? p.glow(p.accent) : null),
           child: Material(
             color: Colors.transparent,
             child: InkWell(
               borderRadius: BorderRadius.circular(11),
-              onTap: () => app.store.setTheme(c),
+              onTap: o.$3,
               child: Center(
-                child: Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: on ? p.onAccent : p.muted)),
+                child: Text(o.$1, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: on ? p.onAccent : p.muted)),
               ),
             ),
           ),
@@ -136,7 +137,7 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(color: p.track, borderRadius: BorderRadius.circular(14)),
-      child: Row(children: [opt(ThemeChoice.dark, 'Тёмная'), opt(ThemeChoice.light, 'Светлая'), opt(ThemeChoice.system, 'Как в системе')]),
+      child: Row(children: [for (final o in options) opt(o)]),
     );
   }
 
@@ -176,8 +177,21 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                   Expanded(
                     child: ListView(padding: const EdgeInsets.fromLTRB(20, 4, 20, 24), children: [
                       Panel(gap: 12, children: [
+                        _title('Стиль'),
+                        _segment(p, [
+                          ('Флэт', store.style == AppStyle.flat, () => store.setStyle(AppStyle.flat)),
+                          ('Неон', store.style == AppStyle.neon, () => store.setStyle(AppStyle.neon)),
+                        ]),
+                        _sub(p, store.style == AppStyle.flat ? 'Чистые цвета без свечения' : 'Неоновое свечение кнопок и надписей'),
+                      ]),
+                      const SizedBox(height: 12),
+                      Panel(gap: 12, children: [
                         _title('Тема'),
-                        _segment(p),
+                        _segment(p, [
+                          ('Тёмная', store.theme == ThemeChoice.dark, () => store.setTheme(ThemeChoice.dark)),
+                          ('Светлая', store.theme == ThemeChoice.light, () => store.setTheme(ThemeChoice.light)),
+                          ('Как в системе', store.theme == ThemeChoice.system, () => store.setTheme(ThemeChoice.system)),
+                        ]),
                         if (store.theme == ThemeChoice.system) _sub(p, 'Сейчас в системе: ${sysDark ? 'тёмная' : 'светлая'}.'),
                       ]),
                       const SizedBox(height: 12),

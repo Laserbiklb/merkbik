@@ -52,7 +52,18 @@ void openLink(String raw) {
   }
   if (!u.toLowerCase().startsWith('http')) u = 'https://$u';
   final uri = Uri.tryParse(u);
-  if (uri != null) launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (uri != null) _launch(uri);
+}
+
+/// Сначала пробуем открыть ссылку в её приложении (YouTube, Telegram…),
+/// и только если такого нет — в браузере.
+Future<void> _launch(Uri uri) async {
+  try {
+    if (await launchUrl(uri, mode: LaunchMode.externalNonBrowserApplication)) return;
+  } catch (_) {}
+  try {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {}
 }
 
 /// Готовый вид заметки: заголовки, жирный, кликабельные ссылки, галочки.

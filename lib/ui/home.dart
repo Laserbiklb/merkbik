@@ -147,21 +147,16 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
   Widget _tabButton(Palette p, String label, int index) {
     final on = _tab == index;
     return Expanded(
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 44,
-        decoration: BoxDecoration(
-          color: on ? p.accent : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: on ? p.glow(p.accent) : null,
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: () => setState(() => _tab = index),
-            child: Center(
-              child: Text(label, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: on ? p.onAccent : p.muted)),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () => setState(() => _tab = index),
+        child: SizedBox(
+          height: 44,
+          child: Center(
+            child: AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 220),
+              style: TextStyle(fontFamily: 'Inter', fontSize: 15, fontWeight: FontWeight.w600, color: on ? p.onAccent : p.muted),
+              child: Text(label),
             ),
           ),
         ),
@@ -169,7 +164,49 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
     );
   }
 
-  Widget _body() => _tab == 0 ? TasksView(query: _query, quickFocus: _quickFocus) : NotesView(query: _query);
+  /// Переключатель вкладок: подсветка плавно переезжает.
+  Widget _tabs(Palette p, int openCount, int notesCount) => Container(
+        margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border)),
+        child: Stack(children: [
+          Positioned.fill(
+            child: AnimatedAlign(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              alignment: _tab == 0 ? Alignment.centerLeft : Alignment.centerRight,
+              child: FractionallySizedBox(
+                widthFactor: 0.5,
+                heightFactor: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: p.accent, borderRadius: BorderRadius.circular(12), boxShadow: p.glow(p.accent)),
+                ),
+              ),
+            ),
+          ),
+          Material(
+            color: Colors.transparent,
+            child: Row(children: [_tabButton(p, 'Задачи · $openCount', 0), _tabButton(p, 'Заметки · $notesCount', 1)]),
+          ),
+        ]),
+      );
+
+  Widget _body() => AnimatedSwitcher(
+        duration: const Duration(milliseconds: 240),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeInCubic,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: Tween(begin: Offset(child.key == const ValueKey(0) ? -0.04 : 0.04, 0), end: Offset.zero).animate(animation),
+            child: child,
+          ),
+        ),
+        child: KeyedSubtree(
+          key: ValueKey(_tab),
+          child: _tab == 0 ? TasksView(query: _query, quickFocus: _quickFocus) : NotesView(query: _query),
+        ),
+      );
 
   Widget _narrow(Palette p, int openCount, int notesCount) => Column(children: [
         Padding(
@@ -188,23 +225,15 @@ class _HomeState extends State<Home> with WidgetsBindingObserver {
                   IconBox(icon: Icons.settings_outlined, tooltip: 'Настройки', onTap: _openSettings),
                 ]),
         ),
-        Container(
-          margin: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-          padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: p.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: p.border)),
-          child: Row(children: [
-            _tabButton(p, 'Задачи · $openCount', 0),
-            const SizedBox(width: 4),
-            _tabButton(p, 'Заметки · $notesCount', 1),
-          ]),
-        ),
+        _tabs(p, openCount, notesCount),
         _banners(p),
         Expanded(child: _body()),
       ]);
 
   Widget _sideItem(Palette p, String label, int index) {
     final on = _tab == index;
-    return Container(
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 220),
       height: 44,
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
