@@ -258,6 +258,27 @@ class _SettingsPageState extends State<SettingsPage> with WidgetsBindingObserver
                           _sub(p, 'Нужно, чтобы Android не «усыплял» ежедневное напоминание'),
                         ]),
                       ],
+                      if (Platform.isAndroid) ...[
+                        const SizedBox(height: 12),
+                        Panel(children: [
+                          _title('Ссылки'),
+                          _sub(
+                            p,
+                            store.linkApps.isEmpty
+                                ? 'При первом нажатии на ссылку приложение спросит, чем её открывать, и запомнит ответ для этого сайта.'
+                                : 'Запомнено: ${store.linkApps.keys.join(', ')}',
+                          ),
+                          if (store.linkApps.isNotEmpty)
+                            NeonButton(
+                              label: 'Сбросить выбор приложений',
+                              color: p.text,
+                              onTap: () {
+                                store.clearLinkApps();
+                                toast(context, 'Сброшено — при следующем нажатии спрошу снова');
+                              },
+                            ),
+                        ]),
+                      ],
                       if (Desktop.isDesktop) ...[
                         const SizedBox(height: 12),
                         Panel(children: [

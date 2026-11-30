@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:merkbik/app.dart';
+import 'package:merkbik/links.dart';
 import 'package:merkbik/markup.dart';
 import 'package:merkbik/models.dart';
 import 'package:merkbik/reminder.dart';
@@ -59,6 +60,8 @@ void main() {
     expect(normalizeCode(' merk 7f3k-92qx abcd '), 'MERK-7F3K-92QX-ABCD');
     expect(normalizeCode('7F3K92QXABCD'), 'MERK-7F3K-92QX-ABCD');
     expect(normalizeCode('MERK-123'), null);
+    expect(linkSite(parseLink('www.youtube.com/watch?v=abc).')!), 'youtube.com');
+    expect(parseLink('https://m.youtube.com/x,').toString(), 'https://m.youtube.com/x');
     expect(Updater.isNewer('v1.0.12', '1.0.9'), true);
     expect(Updater.isNewer('v1.0.9', '1.0.9'), false);
     expect(Updater.isNewer('v1.0.2', '1.1.0'), false);

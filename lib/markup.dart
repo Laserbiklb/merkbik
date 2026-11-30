@@ -1,7 +1,7 @@
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
+import 'links.dart';
 import 'theme.dart';
 
 /// Простая разметка заметок:
@@ -44,28 +44,6 @@ String toggleCheck(String body, int lineIndex) {
   return lines.join('\n');
 }
 
-void openLink(String raw) {
-  var u = raw;
-  // Знаки препинания в конце ссылки к ней не относятся
-  while (u.isNotEmpty && '.,;:!?)»"'.contains(u[u.length - 1])) {
-    u = u.substring(0, u.length - 1);
-  }
-  if (!u.toLowerCase().startsWith('http')) u = 'https://$u';
-  final uri = Uri.tryParse(u);
-  if (uri != null) _launch(uri);
-}
-
-/// Сначала пробуем открыть ссылку в её приложении (YouTube, Telegram…),
-/// и только если такого нет — в браузере.
-Future<void> _launch(Uri uri) async {
-  try {
-    if (await launchUrl(uri, mode: LaunchMode.externalNonBrowserApplication)) return;
-  } catch (_) {}
-  try {
-    await launchUrl(uri, mode: LaunchMode.externalApplication);
-  } catch (_) {}
-}
-
 /// Готовый вид заметки: заголовки, жирный, кликабельные ссылки, галочки.
 class NoteView extends StatefulWidget {
   const NoteView({super.key, required this.body, required this.onToggle, this.onTapText});
@@ -97,7 +75,7 @@ class _NoteViewState extends State<NoteView> {
           spans.add(TextSpan(text: s.substring(last, m.start), style: bold ? const TextStyle(fontWeight: FontWeight.w700) : null));
         }
         final link = m[0]!;
-        final tap = TapGestureRecognizer()..onTap = () => openLink(link);
+        final tap = TapGestureRecognizer()..onTap = () => openLink(context, link);
         _taps.add(tap);
         spans.add(TextSpan(
           text: link,

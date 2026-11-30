@@ -29,6 +29,9 @@ class Store extends ChangeNotifier {
   bool autostartAsked = false;
   bool permsAsked = false;
 
+  /// Чем открывать ссылки: сайт -> приложение (только на этом устройстве).
+  final Map<String, String> linkApps = {};
+
   /// Вызывается после любой правки пользователя.
   VoidCallback? onLocalChange;
 
@@ -65,6 +68,7 @@ class Store extends ChangeNotifier {
     lastReminderDay = (j['lastReminderDay'] ?? '') as String;
     autostartAsked = j['autostartAsked'] == true;
     permsAsked = j['permsAsked'] == true;
+    (j['linkApps'] as Map?)?.forEach((k, v) => linkApps['$k'] = '$v');
     for (final raw in (j['items'] as List? ?? const [])) {
       final m = Map<String, dynamic>.from(raw as Map);
       final it = Item.fromJson(m);
@@ -93,6 +97,7 @@ class Store extends ChangeNotifier {
         'lastReminderDay': lastReminderDay,
         'autostartAsked': autostartAsked,
         'permsAsked': permsAsked,
+        'linkApps': linkApps,
         'items': [
           for (final it in allItems) {...it.toJson(), if (it.dirty) 'dirty': true},
         ],
@@ -304,6 +309,16 @@ class Store extends ChangeNotifier {
   void setLastReminderDay(String d) {
     lastReminderDay = d;
     scheduleSave();
+  }
+
+  void setLinkApp(String site, String? package) {
+    package == null ? linkApps.remove(site) : linkApps[site] = package;
+    _changed(local: false);
+  }
+
+  void clearLinkApps() {
+    linkApps.clear();
+    _changed(local: false);
   }
 
   void setPermsAsked() {
